@@ -1,0 +1,218 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Superlative Adjective Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Comic Neue', cursive;
+            max-width: 700px;
+            margin: 20px auto;
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #a1c4fd, #ffb1c1);
+            min-height: 100vh;
+        }
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+        .quiz-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        .question {
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            color: #333;
+        }
+        input[type="text"] {
+            padding: 12px;
+            font-size: 1.2em;
+            width: 250px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input[type="text"]:focus {
+            border-color: #ff6f91;
+            box-shadow: 0 0 8px rgba(255, 111, 145, 0.5);
+            outline: none;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 1.2em;
+            margin: 10px;
+            cursor: pointer;
+            background-color: #ff6f91;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            transition: transform 0.2s, background-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        button:hover:not(:disabled) {
+            transform: scale(1.05);
+            background-color: #ff4d73;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        #feedback {
+            margin-top: 15px;
+            font-size: 1.4em;
+            font-weight: 700;
+        }
+        #feedback.correct {
+            color: #28a745;
+        }
+        #feedback.incorrect {
+            color: #dc3545;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>Superlative Adjective Quiz</h1>
+        <div id="quiz">
+            <div id="question"></div>
+            <input type="text" id="answer" placeholder="Type your answer here">
+            <div>
+                <button id="submitBtn" onclick="submitAnswer()">Submit 🚀</button>
+                <button id="nextBtn" onclick="nextQuestion()" disabled>Next 🔄</button>
+            </div>
+            <div id="feedback"></div>
+        </div>
+    </div>
+    <div id="result"></div>
+
+    <script>
+        const questions = [
+            { question: "That was the __________ (funny) joke.", answer: "funniest" },
+            { question: "My room is the __________ (tiny) in the house.", answer: "tiniest" },
+            { question: "The lion is the __________ (brave) animal in the jungle.", answer: "bravest" },
+            { question: "This is the __________ (delicious) cake.", answer: "most delicious" },
+            { question: "It was the __________ (sad) movie.", answer: "saddest" },
+            { question: "The sun is the __________ (big) star in our sky.", answer: "biggest" },
+            { question: "She is the __________ (careful) painter.", answer: "most careful" },
+            { question: "The blue whale is the __________ (large) animal on Earth.", answer: "largest" },
+            { question: "This is the __________ (small) book on the shelf.", answer: "smallest" },
+            { question: "He is the __________ (happy) boy I know.", answer: "happiest" },
+            { question: "A butterfly is the __________ (colorful) insect.", answer: "most colorful" },
+            { question: "This is the __________ (easy) game to play.", answer: "easiest" },
+            { question: "Winter is the __________ (cold) time of the year.", answer: "coldest" },
+            { question: "My dad's car is the __________ (fast) on the street.", answer: "fastest" },
+            { question: "That was the __________ (exciting) ride.", answer: "most exciting" },
+            { question: "My dog is the __________ (fat) pet in the house.", answer: "fattest" },
+            { question: "This is the __________ (nice) park in the town.", answer: "nicest" },
+            { question: "She has the __________ (cute) kitten.", answer: "cutest" },
+            { question: "The snail is the __________ (slow) animal.", answer: "slowest" },
+            { question: "Today is the __________ (hot) day of summer.", answer: "hottest" }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function displayQuestion() {
+            document.getElementById('question').innerHTML = `<span>${currentQuestion + 1}. </span>${questions[currentQuestion].question}`;
+            document.getElementById('answer').value = '';
+            document.getElementById('feedback').innerText = '';
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('nextBtn').disabled = true;
+            answered = false;
+            if (currentQuestion === questions.length - 1) {
+                document.getElementById('nextBtn').innerText = 'Finish 🔄';
+            } else {
+                document.getElementById('nextBtn').innerText = 'Next 🔄';
+            }
+        }
+
+        function submitAnswer() {
+            if (answered) return;
+            const userAnswer = document.getElementById('answer').value.trim().toLowerCase();
+            const correctAnswer = questions[currentQuestion].answer.toLowerCase();
+            const feedback = document.getElementById('feedback');
+            if (userAnswer === correctAnswer) {
+                feedback.innerText = 'Correct! 😊';
+                feedback.className = 'correct';
+                score++;
+            } else {
+                feedback.innerText = `Incorrect ❌ The correct answer is "${questions[currentQuestion].answer}".`;
+                feedback.className = 'incorrect';
+            }
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = false;
+            answered = true;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                displayQuestion();
+            } else {
+                document.getElementById('quiz').style.display = 'none';
+                document.getElementById('result').innerText = `You got ${score} out of ${questions.length} questions correct! 🎉`;
+            }
+        }
+
+        // Initialize quiz
+        displayQuestion();
+    </script>
+</body>
+</html>
